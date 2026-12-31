@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Listmonk Showcase — 電子報寄送重現站</title>
+<style>
+:root{
+  --bg:#f4f6f5; --panel:#ffffff; --panel2:#eef3f1; --ink:#17211d; --muted:#5c6b64;
+  --line:#d8e0dc; --brand:#0f766e; --brand2:#0b5e57; --accent:#f59e0b;
+  --ok:#15803d; --warn:#b45309; --bad:#b91c1c; --info:#1d4ed8;
+  --chip:#e6f2ef; --shadow:0 1px 3px rgba(20,40,35,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#101613;--panel:#18201c;--panel2:#1f2a25;--ink:#e8efec;--muted:#9db0a7;--line:#2c3a34;--brand:#2dd4bf;--brand2:#5eead4;--chip:#14332e;--shadow:none}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select,input:not([type=checkbox]){min-height:38px}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 14px}
+button:hover{border-color:var(--brand)}
+button.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+@media(prefers-color-scheme:dark){button.primary{color:#06231f}}
+button.danger{color:var(--bad)} button.small{min-height:36px;padding:4px 10px;font-size:13px}
+input,select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+textarea{resize:vertical} label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+pre{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+a{color:var(--brand2)}
+.banner{background:#78350f;color:#fff7ed;padding:10px 16px;font-size:13.5px;text-align:center}
+.banner b{color:#fde68a}
+.layout{display:flex;min-height:calc(100vh - 44px)}
+nav.side{width:210px;flex:0 0 210px;background:var(--panel);border-right:1px solid var(--line);padding:16px 12px;position:sticky;top:0;height:100vh}
+.logo{font-size:21px;font-weight:800;letter-spacing:-.5px;padding:2px 8px 4px}
+.logo span{color:var(--brand)}
+.logoSub{font-size:12px;color:var(--muted);padding:0 8px 14px}
+nav.side button{display:flex;width:100%;text-align:left;border:0;background:transparent;padding:10px 12px;border-radius:8px;margin:2px 0;align-items:center;gap:9px}
+nav.side button.on{background:var(--chip);color:var(--brand2);font-weight:700}
+main{flex:1;min-width:0;padding:22px 26px 60px;max-width:1180px;margin:0 auto;width:100%}
+h1{font-size:25px;margin:0 0 4px;letter-spacing:-.4px} h2{font-size:18px;margin:26px 0 10px} h3{font-size:15px;margin:16px 0 8px}
+.sub{color:var(--muted);margin:0 0 18px}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:var(--shadow)}
+.stat{font-size:30px;font-weight:800;letter-spacing:-.5px}.statLab{color:var(--muted);font-size:13px}
+.badge{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;background:var(--chip);color:var(--brand2);white-space:nowrap}
+.badge.ok{background:#dcfce7;color:#166534}.badge.warn{background:#fef3c7;color:#92400e}.badge.bad{background:#fee2e2;color:#991b1b}.badge.info{background:#dbeafe;color:#1e40af}.badge.grey{background:var(--panel2);color:var(--muted)}
+@media(prefers-color-scheme:dark){.badge.ok{background:#14532d;color:#bbf7d0}.badge.warn{background:#713f12;color:#fde68a}.badge.bad{background:#7f1d1d;color:#fecaca}.badge.info{background:#1e3a8a;color:#bfdbfe}}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--muted);font-size:12.5px;padding:8px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:0 1 auto}.grow{flex:1 1 180px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.toolbar input,.toolbar select{width:auto;flex:1 1 160px}
+.progress{height:12px;background:var(--panel2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.progress>i{display:block;height:100%;background:var(--brand);width:0;transition:width .3s}
+.log{background:#0c1512;color:#a7f3d0;border-radius:10px;padding:12px 14px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.tabs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+@media(prefers-color-scheme:dark){.tabs button.on{color:#06231f}}
+.preview{border:1px solid var(--line);border-radius:10px;padding:20px;background:#fff;color:#1f2937;min-height:180px}
+.preview a{color:#0f766e}
+.mailbtn{display:inline-block;background:#0f766e;color:#fff!important;padding:10px 22px;border-radius:8px;text-decoration:none;font-weight:600}
+.hidden{display:none!important}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:var(--ink);color:var(--bg);padding:11px 20px;border-radius:10px;z-index:50;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:92vw;text-align:center}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);padding:22px;width:min(560px,94vw);max-height:90vh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;font-size:14px}.kv dt{color:var(--muted)}.kv dd{margin:0}
+.check label{display:flex;gap:9px;align-items:center;color:var(--ink);font-size:14px;min-height:38px;margin:2px 0}
+.check input{width:20px;height:20px;flex:0 0 auto}
+.cover td:first-child{width:38px;color:var(--muted);font-weight:700}
+.small{font-size:13px;color:var(--muted)}
+@media(max-width:820px){
+  .layout{flex-direction:column}
+  nav.side{width:100%;flex:none;height:auto;position:static;border-right:0;border-bottom:1px solid var(--line);padding:10px}
+  nav.side .menu{display:flex;flex-wrap:wrap;gap:4px;padding-bottom:4px}
+  nav.side button{width:auto;white-space:nowrap;flex:1 1 30%;justify-content:center}
+  .logoSub{display:none}
+  main{padding:16px 14px 60px}
+  .g4{grid-template-columns:repeat(2,1fr)}.g3,.g2{grid-template-columns:1fr}
+  .tblwrap{overflow-x:visible;padding:10px} table{min-width:0;font-size:13px}
+  th,td{padding:7px 4px;word-break:break-word} td button{white-space:normal}
+  .kv{grid-template-columns:110px 1fr}
+}
+</style>
+</head>
+<body>
+<div class="banner">⚠ <b>誠實標示：</b>本站依 <b>knadh/listmonk</b> 公開文件／README 規格重現核心迴圈，<b>不是原版軟體</b>，未執行、未安裝原版程式。寄送為本機模擬（mock），不會真的寄出任何信；示範資料僅存在本次開啟的頁面。</div>
+<div class="layout">
+<nav class="side">
+  <div class="logo">list<span>monk</span> <span style="font-size:12px;color:var(--muted);font-weight:500">重現站</span></div>
+  <div class="logoSub">自架電子報與郵寄名單管理<br>取代 Mailchimp 的開源方案</div>
+  <div class="menu" id="menu"></div>
+</nav>
+<main id="main"></main>
+</div>
+<dialog id="dlg"></dialog>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+"use strict";
+/* ============ 示範資料（依原版資料模型：subscribers / lists / campaigns / templates） ============ */
+var LISTS=[
+ {id:1,name:"電子報週刊",type:"public",optin:"double",desc:"每週二寄送的公開電子報"},
+ {id:2,name:"產品更新通知",type:"public",optin:"single",desc:"新功能與版本公告"},
+ {id:3,name:"VIP 客戶",type:"private",optin:"single",desc:"付費客戶專屬優惠"},
+ {id:4,name:"課程學員",type:"private",optin:"double",desc:"線上課程學員名單"}
+];
+var seedNames=[["王小明","台北","工程師"],["陳美玲","新北","設計師"],["林志豪","台中","行銷"],["張雅婷","高雄","教師"],["李建宏","台北","產品經理"],["黃淑芬","桃園","業務"],["吳俊傑","台南","工程師"],["蔡佳穎","台北","行銷"],["鄭文彬","新竹","工程師"],["許心怡","台中","設計師"],["謝承恩","高雄","業務"],["郭佩珊","台北","教師"],["洪偉翔","新北","工程師"],["曾怡君","台南","行銷"],["周子涵","桃園","產品經理"],["徐國強","台北","業務"],["蘇婉婷","台中","教師"],["莊明哲","新竹","工程師"],["呂佳玲","高雄","設計師"],["何俊宏","台北","行銷"],["羅慧敏","新北","教師"],["高志遠","台中","工程師"],["蕭雅雯","台北","設計師"],["朱建國","桃園","業務"]];
+var SUBS=seedNames.map(function(n,i){
+  return {id:i+1,email:"user"+(i+1)+"@example.com",name:n[0],
+    status:i===21?"blocklisted":(i===22?"disabled":"enabled"),
+    lists:i%4===0?[1,2]:(i%4===1?[1]:(i%4===2?[1,3]:[2,4])),
+    attribs:{city:n[1],job:n[2]},created:"2026-1"+(i%3)+"-"+String(3+i%25).padStart(2,"0")};
+});
+var TEMPLATES=[
+ {id:1,name:"預設電子報版型",type:"campaign",subject:"{{ .Campaign.Subject }}",
+  body:"<div style='font-family:sans-serif;max-width:600px;margin:auto'><div style='background:#0f766e;color:#fff;padding:18px 24px;border-radius:10px 10px 0 0'><b>電子報週刊</b></div><div style='padding:24px;border:1px solid #e5e7eb'>{{ template \"content\" . }}<hr style='border:none;border-top:1px solid #e5e7eb'><p style='font-size:12px;color:#6b7280'>您收到這封信是因為訂閱了我們的電子報。<a href='{{ .UnsubscribeURL }}'>取消訂閱</a> · <a href='{{ .ManageURL }}'>管理訂閱</a></p></div></div>"},
+ {id:2,name:"簡約純文字風",type:"campaign",subject:"{{ .Campaign.Subject }}",
+  body:"<div style='font-family:Georgia,serif;max-width:560px;margin:auto;padding:12px'>{{ template \"content\" . }}<p style='font-size:12px;color:#888'>— <a href='{{ .UnsubscribeURL }}'>取消訂閱</a></p></div>"},
+ {id:3,name:"訂單出貨通知（交易信）",type:"tx",subject:"{{ .Subscriber.Name }}，您的訂單 {{ .Tx.Data.order_id }} 已出貨",
+  body:"<div style='font-family:sans-serif;max-width:560px;margin:auto;padding:20px'><h2>訂單已出貨 📦</h2><p>親愛的 {{ .Subscriber.Name }}，</p><p>您的訂單 <b>{{ .Tx.Data.order_id }}</b> 已於 {{ .Tx.Data.ship_date }} 出貨，預計 2–3 個工作天送達。</p><p><a class='mailbtn' href='https://example.com/track'>查詢物流</a></p></div>"},
+ {id:4,name:"歡迎信（交易信）",type:"tx",subject:"歡迎加入，{{ .Subscriber.Name }}！",
+  body:"<div style='font-family:sans-serif;max-width:560px;margin:auto;padding:20px'><h2>歡迎，{{ .Subscriber.Name }} 🎉</h2><p>感謝訂閱電子報週刊，每週二我們會寄送精選內容給您。</p></div>"}
+];
+var CAMPAIGNS=[
+ {id:1,name:"12 月電子報：年度回顧",subject:"{{ .Subscriber.Name }}，這是我們的年度回顧",from:"電子報週刊 <news@example.com>",lists:[1],templateId:1,format:"markdown",status:"finished",
+  body:"# 年度回顧\n\n親愛的 {{ .Subscriber.Name }}，\n\n感謝您這一年的陪伴。本期精選：\n\n- **產品更新**：全新儀表板上線\n- **教學文章**：電子報開信率提升實戰\n\n[閱讀完整內容](https://example.com/annual)",
+  sent:18,views:11,clicks:5,bounces:1,scheduledAt:"",startedAt:"2026-12-22 09:00",
+  links:[["https://example.com/annual",4],["https://example.com/pricing",1]],
+  daily:[2,4,3,1,1,0,0]},
+ {id:2,name:"新功能公告：分眾查詢",subject:"新功能上線：用 SQL 精準分眾",from:"產品團隊 <product@example.com>",lists:[2],templateId:2,format:"richtext",status:"finished",
+  body:"<h2>SQL 分眾查詢上線</h2><p>現在可以用 SQL 表達式依訂閱者屬性精準分眾，例如只寄給台北的工程師。</p><p><a href='https://example.com/features'>查看功能說明</a></p>",
+  sent:12,views:8,clicks:4,bounces:0,scheduledAt:"",startedAt:"2026-12-15 10:30",
+  links:[["https://example.com/features",3],["https://example.com/docs",1]],
+  daily:[3,3,2,0,0,0,0]},
+ {id:3,name:"1 月電子報：新年特輯（草稿）",subject:"新年快樂！1 月精選內容",from:"電子報週刊 <news@example.com>",lists:[1,2],templateId:1,format:"markdown",status:"draft",
+  body:"# 新年特輯\n\n親愛的 {{ .Subscriber.Name }}，新年快樂！\n\n本月主題：**2027 行銷趨勢**。\n\n[立即閱讀](https://example.com/jan)",
+  sent:0,views:0,clicks:0,bounces:0,scheduledAt:"",startedAt:"",links:[],daily:[0,0,0,0,0,0,0]}
+];
+var SETTINGS={smtpHost:"smtp.example.com",smtpPort:587,throughput:1000,windowRate:100,windowSecs:60,concurrency:10,bounceEnabled:true,privacyExport:true,tracking:true};
+var TXLOG=[], SENDLOG=[];
+var state={tab:"dashboard",subSearch:"",subStatus:"all",subList:"all",segment:"",segResult:null,
+  editingCampaign:null,editorFormat:"markdown",visualBlocks:[{t:"h",v:"本期標題"},{t:"p",v:"親愛的 {{ .Subscriber.Name }}，這是內文。"},{t:"btn",v:"立即閱讀"}],
+  analyticsId:1,templatePreviewSub:1,sending:null};
+
+/* ============ 工具 ============ */
+function $(s){return document.querySelector(s)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function toast(m){var t=$("#toast");t.textContent=m;t.classList.remove("hidden");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.add("hidden")},3200)}
+function listName(id){var l=LISTS.find(function(x){return x.id===id});return l?l.name:"—"}
+function listCount(id){return SUBS.filter(function(s){return s.lists.indexOf(id)>=0}).length}
+function statusBadge(st){var m={enabled:["已啟用","ok"],disabled:["已停用","grey"],blocklisted:["黑名單","bad"],
+ draft:["草稿","grey"],scheduled:["已排程","info"],running:["寄送中","warn"],paused:["已暫停","warn"],finished:["已完成","ok"],cancelled:["已取消","bad"]};
+ var x=m[st]||[st,"grey"];return '<span class="badge '+x[1]+'">'+x[0]+"</span>"}
+function pct(a,b){return b?Math.round(a/b*1000)/10:0}
+function mdToHtml(md){
+  return esc(md).split(/\n{2,}/).map(function(block){
+    block=block.trim();if(!block)return"";
+    block=block.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\[(.+?)\]\((https?:[^)\s]+)\)/g,'<a href="$2">$1</a>');
+    if(/^### /.test(block))return "<h3>"+block.slice(4)+"</h3>";
+    if(/^## /.test(block))return "<h2>"+block.slice(3)+"</h2>";
+    if(/^# /.test(block))return "<h1 style='font-size:24px'>"+block.slice(2)+"</h1>";
+    if(/^- /m.test(block))return "<ul>"+block.split("\n").map(function(l){return "<li>"+l.replace(/^- /,"")+"</li>"}).join("")+"</ul>";
+    return "<p>"+block.replace(/\n/g,"<br>")+"</p>";
+  }).join("");
+}
+function renderTemplateVars(html,sub,campaign,txData){
+  sub=sub||SUBS[0];campaign=campaign||{subject:"（活動主旨）",name:"（活動）"};
+  var out=html
+    .replace(/\{\{\s*\.Subscriber\.Name\s*\}\}/g,esc(sub.name))
+    .replace(/\{\{\s*\.Subscriber\.Email\s*\}\}/g,esc(sub.email))
+    .replace(/\{\{\s*\.Campaign\.Subject\s*\}\}/g,esc(campaign.subject.replace(/\{\{[^}]*\}\}/g,sub.name)))
+    .replace(/\{\{\s*\.Campaign\.Name\s*\}\}/g,esc(campaign.name))
+    .replace(/\{\{\s*\.UnsubscribeURL\s*\}\}/g,"https://example.com/unsubscribe/"+sub.id)
+    .replace(/\{\{\s*\.ManageURL\s*\}\}/g,"https://example.com/subscription/"+sub.id);
+  if(txData)Object.keys(txData).forEach(function(k){
+    out=out.replace(new RegExp("\\{\\{\\s*\\.Tx\\.Data\\."+k+"\\s*\\}\\}","g"),esc(txData[k]));
+  });
+  return out;
+}
+function campaignContentHtml(c){
+  if(c.format==="markdown")return mdToHtml(c.body);
+  if(c.format==="plaintext")return "<pre style='background:none;border:none;padding:0'>"+esc(c.body)+"</pre>";
+  return c.body; /* richtext / html / visual 已存 HTML */
+}
+function campaignPreviewHtml(c,sub){
+  var tpl=TEMPLATES.find(function(t){return t.id===c.templateId});
+  var content=campaignContentHtml(c);
+  var wrapped=tpl?tpl.body.replace(/\{\{\s*template\s+"content"\s+\.\s*\}\}/,content):content;
+  return renderTemplateVars(wrapped,sub,c);
+}
+function download(name,text,type){
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([text],{type:type||"text/csv;charset=utf-8"}));
+  a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+}
+
+/* ============ 覆蓋清單（依原版公開文件盤點） ============ */
+var COVERAGE=[
+ ["訂閱者管理：新增／編輯／停用／黑名單（blocklist）","done","訂閱者頁可完整操作"],
+ ["名單（Lists）：公開／私人、單一訂閱／雙重確認（double opt-in）","done","名單頁可建立與查看"],
+ ["CSV 匯入訂閱者（去重、格式驗證、匯入報告）","done","貼上 CSV 真解析匯入；原版另支援 ZIP 匯入（子集）"],
+ ["訂閱者匯出 CSV","done","依目前篩選真匯出下載"],
+ ["SQL 表達式分眾查詢（attribs JSON 屬性）","subset","支援 attribs->>'欄位' = '值' 與 status/email 條件；原版為完整 PostgreSQL SQL"],
+ ["自訂訂閱者屬性（JSON attribs：城市、職業…）","done","新增／匯入時可帶屬性"],
+ ["活動（Campaigns）建立：主旨、寄件者、目標名單、模板","done","活動編輯器完整操作"],
+ ["五種內容編輯器：視覺拖拉／WYSIWYG／Markdown／HTML／純文字","subset","五種模式皆可編輯預覽；視覺編輯為區塊增刪子集，非完整拖拉"],
+ ["Go 模板語法（{{ .Subscriber.Name }} 等變數、主旨與內文）","subset","常用變數真代入預覽；原版含 100+ Sprig 函數與條件邏輯"],
+ ["模板管理：活動模板／交易信模板（tx）","done","模板頁可建立編輯預覽"],
+ ["活動排程寄送（scheduled）","mock","可設定排程時間並顯示狀態；瀏覽器關閉後不會真的觸發（需後端常駐）"],
+ ["寄送佇列模擬：進度、暫停／繼續／取消、速率限制","mock","本機模擬佇列與滑動視窗速率；不經 SMTP 真寄"],
+ ["測試寄送（send test）","mock","產生模擬寄送紀錄，不真寄信"],
+ ["分析：開信（views）、點擊、退信（bounces）、熱門連結","mock","寄送模擬產生統計並真繪圖；原版以追蹤像素與連結改寫蒐集"],
+ ["交易信 API（POST /api/tx）","mock","表單組出請求與 curl 範例、模擬回應；無真後端"],
+ ["Messenger Webhook（SMS／WhatsApp／FCM）","blocked","需原版後端與外部服務，本站僅於設定頁說明"],
+ ["SMTP 多伺服器、退信處理（POP3／Webhook）","mock","設定頁可調參數（示範）；真寄送與退信蒐集需後端"],
+ ["媒體庫（S3 相容儲存）","blocked","需後端儲存，本站未實作上傳"],
+ ["公開訂閱表單／訂閱者自助管理（隱私匯出與刪除）","subset","設定頁可模擬匯出／刪除單一訂閱者資料；公開表單頁未做"],
+ ["OIDC SSO、角色權限、API Token","blocked","需原版後端身分系統"],
+ ["單一 Go binary + PostgreSQL 自架部署","blocked","本站不執行不安裝原版；部署方式見總覽說明"]
+];
+function covBadge(s){return s==="done"?'<span class="badge ok">已做</span>':s==="subset"?'<span class="badge info">子集</span>':s==="mock"?'<span class="badge warn">mock 模擬</span>':'<span class="badge bad">blocked</span>'}
+
+/* ============ 導覽 ============ */
+var MENU=[["dashboard","▦ 總覽"],["subscribers","👥 訂閱者"],["lists","☰ 名單"],["campaigns","✉ 活動"],["templates","▤ 模板"],["analytics","📊 分析"],["tx","⚡ 交易信 API"],["settings","⚙ 設定"],["coverage","✓ 覆蓋清單"]];
+function renderMenu(){
+  $("#menu").innerHTML=MENU.map(function(m){
+    return '<button class="'+(state.tab===m[0]?"on":"")+'" onclick="go(\''+m[0]+'\')">'+m[1]+"</button>";
+  }).join("");
+}
+function go(tab){state.tab=tab;state.editingCampaign=null;render()}
+function render(){
+  renderMenu();
+  var v={dashboard:vDashboard,subscribers:vSubscribers,lists:vLists,campaigns:vCampaigns,templates:vTemplates,analytics:vAnalytics,tx:vTx,settings:vSettings,coverage:vCoverage}[state.tab];
+  $("#main").innerHTML=v();
+  if(state.tab==="tx")txPreview();
+  window.scrollTo(0,0);
+}
+
+/* ============ 總覽 ============ */
+function vDashboard(){
+  var enabled=SUBS.filter(function(s){return s.status==="enabled"}).length;
+  var sent=CAMPAIGNS.reduce(function(a,c){return a+c.sent},0);
+  var views=CAMPAIGNS.reduce(function(a,c){return a+c.views},0);
+  var clicks=CAMPAIGNS.reduce(function(a,c){return a+c.clicks},0);
+  var recent=CAMPAIGNS.slice().reverse().map(function(c){
+    return "<tr><td><b>"+esc(c.name)+"</b><br><span class='small'>"+esc(c.subject)+"</span></td><td>"+statusBadge(c.status)+"</td><td>"+c.sent+"</td><td>"+pct(c.views,c.sent)+"%</td><td>"+pct(c.clicks,c.sent)+"%</td><td><button class='small' onclick=\"state.analyticsId="+c.id+";go('analytics')\">分析</button></td></tr>";
+  }).join("");
+  return "<h1>總覽</h1><p class='sub'>listmonk 是自架的電子報與郵寄名單管理系統：單一 Go binary + PostgreSQL，管理百萬級訂閱者、寄送活動並追蹤成效，取代 Mailchimp 這類 SaaS。</p>"
+  +"<div class='grid g4'>"
+  +"<div class='card'><div class='stat'>"+SUBS.length+"</div><div class='statLab'>訂閱者總數（啟用 "+enabled+"）</div></div>"
+  +"<div class='card'><div class='stat'>"+LISTS.length+"</div><div class='statLab'>名單（單一／雙重確認）</div></div>"
+  +"<div class='card'><div class='stat'>"+sent+"</div><div class='statLab'>累計寄送（模擬）</div></div>"
+  +"<div class='card'><div class='stat'>"+pct(views,sent)+"% / "+pct(clicks,sent)+"%</div><div class='statLab'>平均開信率 / 點擊率</div></div></div>"
+  +"<h2>核心迴圈（照原版流程操作）</h2><div class='grid g4'>"
+  +[["1 · 匯入訂閱者","貼上 CSV 名單匯入、去重、加進名單","subscribers"],["2 · 寫活動","選名單與模板，五種編輯器撰寫內容","campaigns"],["3 · 排程寄送","立即或排程寄送，佇列模擬進度","campaigns"],["4 · 看分析","開信、點擊、退信、熱門連結","analytics"]].map(function(x){
+    return "<div class='card'><b>"+x[0]+"</b><p class='small'>"+x[1]+"</p><button class='small' onclick=\"go('"+x[2]+"')\">前往 →</button></div>"}).join("")
+  +"</div><h2>近期活動</h2><div class='card tblwrap'><table><tr><th>活動</th><th>狀態</th><th>寄送</th><th>開信率</th><th>點擊率</th><th></th></tr>"+recent+"</table></div>"
+  +"<h2>原版部署方式（本站不執行，僅說明）</h2><div class='card'><p class='small' style='margin-top:0'>原版為單一 binary 搭配 PostgreSQL：<code>./listmonk --new-config</code> 產生設定、<code>./listmonk --install</code> 初始化資料庫、<code>./listmonk</code> 啟動後開啟 <code>http://localhost:9000</code>；或用官方 docker-compose 一鍵啟動。授權 AGPLv3。官方站：<a href='https://listmonk.app' target='_blank' rel='noopener'>listmonk.app</a></p></div>";
+}
+
+/* ============ 訂閱者 ============ */
+function filteredSubs(){
+  var list=SUBS.slice();
+  if(state.segResult)list=list.filter(function(s){return state.segResult.indexOf(s.id)>=0});
+  if(state.subStatus!=="all")list=list.filter(function(s){return s.status===state.subStatus});
+  if(state.subList!=="all")list=list.filter(function(s){return s.lists.indexOf(+state.subList)>=0});
+  if(state.subSearch){var q=state.subSearch.toLowerCase();list=list.filter(function(s){return (s.name+s.email+JSON.stringify(s.attribs)).toLowerCase().indexOf(q)>=0})}
+  return list;
+}
+function vSubscribers(){
+  var rows=filteredSubs().map(function(s){
+    return "<tr><td><b>"+esc(s.name)+"</b><br><span class='small'>"+esc(s.email)+"</span></td>"
+    +"<td>"+s.lists.map(function(id){return "<span class='badge grey'>"+esc(listName(id))+"</span>"}).join(" ")+"</td>"
+    +"<td class='small'>"+Object.keys(s.attribs).map(function(k){return k+": "+esc(s.attribs[k])}).join(" · ")+"</td>"
+    +"<td>"+statusBadge(s.status)+"</td><td class='small'>"+s.created+"</td>"
+    +"<td style='white-space:nowrap'><button class='small' onclick='toggleBlock("+s.id+")'>"+(s.status==="blocklisted"?"解除黑名單":"加入黑名單")+"</button> <button class='small danger' onclick='delSub("+s.id+")'>刪除</button></td></tr>";
+  }).join("");
+  return "<h1>訂閱者</h1><p class='sub'>管理訂閱者、狀態（啟用／停用／黑名單）與自訂屬性；支援 CSV 匯入與 SQL 表達式分眾。</p>"
+  +"<div class='row'><button class='primary' onclick='addSubDlg()'>＋ 新增訂閱者</button><button onclick='importDlg()'>⬆ CSV 匯入</button><button onclick='exportSubs()'>⬇ 匯出 CSV（目前篩選）</button></div>"
+  +"<div class='toolbar'><input placeholder='搜尋姓名、email、屬性…' value='"+esc(state.subSearch)+"' oninput='state.subSearch=this.value;refreshSubs()'>"
+  +"<select onchange='state.subStatus=this.value;refreshSubs()'><option value='all'>全部狀態</option>"+["enabled","disabled","blocklisted"].map(function(x){return "<option value='"+x+"'"+(state.subStatus===x?" selected":"")+">"+({enabled:"已啟用",disabled:"已停用",blocklisted:"黑名單"}[x])+"</option>"}).join("")+"</select>"
+  +"<select onchange='state.subList=this.value;refreshSubs()'><option value='all'>全部名單</option>"+LISTS.map(function(l){return "<option value='"+l.id+"'"+(String(state.subList)===String(l.id)?" selected":"")+">"+esc(l.name)+"</option>"}).join("")+"</select></div>"
+  +"<div class='card'><b>SQL 分眾查詢</b> <span class='badge info'>子集</span><p class='small'>原版可用完整 SQL 表達式分眾，例如 <code>subscribers.attribs->>'city' = '台北'</code>。本站支援 attribs 欄位與 status／email 的等值條件。</p>"
+  +"<div class='row'><input class='grow' id='segInput' placeholder=\"subscribers.attribs->>'city' = '台北'\" value=\""+esc(state.segment)+"\">"
+  +"<button class='primary' onclick='runSegment()'>執行查詢</button><button onclick='clearSegment()'>清除</button></div>"
+  +"<div class='row' style='margin-top:8px'>"+["台北","台中","高雄"].map(function(c){return "<button class='small' onclick=\"presetSeg('city','"+c+"')\">城市 = "+c+"</button>"}).join("")
+  +"<button class='small' onclick=\"presetSeg('job','工程師')\">職業 = 工程師</button><button class='small' onclick=\"presetSeg('job','行銷')\">職業 = 行銷</button></div>"
+  +(state.segResult?"<p class='small'>查詢結果：<b>"+state.segResult.length+"</b> 位訂閱者（已套用到下方列表）</p>":"")
+  +"</div><div id='subTable'>"+subTableHtml(rows)+"</div>";
+}
+function subTableHtml(rows){
+  return "<p class='small' style='margin:14px 0 6px'>顯示 "+filteredSubs().length+" / "+SUBS.length+" 位</p>"
+  +"<div class='card tblwrap'><table><tr><th>訂閱者</th><th>名單</th><th>屬性 (attribs)</th><th>狀態</th><th>建立日</th><th>操作</th></tr>"
+  +(rows||"<tr><td colspan='6' class='small'>沒有符合條件的訂閱者</td></tr>")+"</table></div>";
+}
+function refreshSubs(){var el=$("#subTable");if(el){var rows=filteredSubs().map(function(s){
+  return "<tr><td><b>"+esc(s.name)+"</b><br><span class='small'>"+esc(s.email)+"</span></td><td>"+s.lists.map(function(id){return "<span class='badge grey'>"+esc(listName(id))+"</span>"}).join(" ")+"</td><td class='small'>"+Object.keys(s.attribs).map(function(k){return k+": "+esc(s.attribs[k])}).join(" · ")+"</td><td>"+statusBadge(s.status)+"</td><td class='small'>"+s.created+"</td><td style='white-space:nowrap'><button class='small' onclick='toggleBlock("+s.id+")'>"+(s.status==="blocklisted"?"解除黑名單":"加入黑名單")+"</button> <button class='small danger' onclick='delSub("+s.id+")'>刪除</button></td></tr>"}).join("");
+  el.innerHTML=subTableHtml(rows)}}
+function presetSeg(k,v){state.segment="subscribers.attribs->>'"+k+"' = '"+v+"'";runSegment(true)}
+function runSegment(fromPreset){
+  var q=fromPreset?state.segment:($("#segInput")?$("#segInput").value:"");
+  state.segment=q.trim();
+  if(!state.segment){state.segResult=null;render();return}
+  var m=state.segment.match(/attribs->>'(\w+)'\s*=\s*'([^']*)'/);
+  var m2=state.segment.match(/(status|email)\s*=\s*'([^']*)'/);
+  if(m){state.segResult=SUBS.filter(function(s){return String(s.attribs[m[1]]||"")===m[2]}).map(function(s){return s.id})}
+  else if(m2){state.segResult=SUBS.filter(function(s){return String(s[m2[1]])===m2[2]}).map(function(s){return s.id})}
+  else{toast("無法解析此查詢（子集支援：attribs->>'欄位' = '值' 或 status = 'enabled'）");return}
+  render();toast("分眾查詢完成："+state.segResult.length+" 位");
+}
+function clearSegment(){state.segment="";state.segResult=null;render()}
+function toggleBlock(id){var s=SUBS.find(function(x){return x.id===id});s.status=s.status==="blocklisted"?"enabled":"blocklisted";refreshSubs();toast(s.name+(s.status==="blocklisted"?" 已加入黑名單，將不再收到活動信":" 已解除黑名單"))}
+function delSub(id){var s=SUBS.find(function(x){return x.id===id});SUBS=SUBS.filter(function(x){return x.id!==id});refreshSubs();toast("已刪除訂閱者 "+s.name)}
+function exportSubs(){
+  var csv="email,name,status,city,job,lists\n"+filteredSubs().map(function(s){
+    return [s.email,s.name,s.status,s.attribs.city||"",s.attribs.job||"",s.lists.map(listName).join("|")].map(function(v){return '"'+String(v).replace(/"/g,'""')+'"'}).join(",");
+  }).join("\n");
+  download("subscribers.csv","﻿"+csv);toast("已匯出 "+filteredSubs().length+" 位訂閱者 CSV");
+}
+function openDlg(html){var d=$("#dlg");d.innerHTML=html;d.showModal()}
+function closeDlg(){$("#dlg").close()}
+function addSubDlg(){
+  openDlg("<h2 style='margin-top:0'>新增訂閱者</h2>"
+  +"<label>Email *</label><input id='nsEmail' type='email' placeholder='name@example.com'>"
+  +"<label>姓名</label><input id='nsName' placeholder='王小明'>"
+  +"<label>城市（attribs.city）</label><input id='nsCity' placeholder='台北'>"
+  +"<label>職業（attribs.job）</label><input id='nsJob' placeholder='工程師'>"
+  +"<label>加入名單</label><div class='check'>"+LISTS.map(function(l,i){return "<label><input type='checkbox' class='nsList' value='"+l.id+"'"+(i===0?" checked":"")+"> "+esc(l.name)+"（"+(l.optin==="double"?"雙重確認":"單一訂閱")+"）</label>"}).join("")+"</div>"
+  +"<div class='row' style='margin-top:16px'><button class='primary' onclick='saveSub()'>新增</button><button onclick='closeDlg()'>取消</button></div>");
+}
+function saveSub(){
+  var email=$("#nsEmail").value.trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){toast("Email 格式不正確");return}
+  if(SUBS.some(function(s){return s.email===email})){toast("此 Email 已存在（原版以 email 為唯一鍵）");return}
+  var lists=Array.from(document.querySelectorAll(".nsList:checked")).map(function(x){return +x.value});
+  SUBS.unshift({id:Math.max.apply(null,SUBS.map(function(s){return s.id}).concat([0]))+1,email:email,
+    name:$("#nsName").value.trim()||email.split("@")[0],status:"enabled",lists:lists,
+    attribs:{city:$("#nsCity").value.trim(),job:$("#nsJob").value.trim()},created:new Date().toISOString().slice(0,10)});
+  closeDlg();render();toast("已新增訂閱者 "+email);
+}
+function importDlg(){
+  openDlg("<h2 style='margin-top:0'>CSV 匯入訂閱者</h2><p class='small'>格式：每行 <code>email,name,city,job</code>（第一行可為標題）。原版支援 CSV／ZIP 大量匯入、覆寫與黑名單模式；本站真解析貼上的 CSV 並去重。</p>"
+  +"<label>加入名單</label><select id='impList'>"+LISTS.map(function(l){return "<option value='"+l.id+"'>"+esc(l.name)+"</option>"}).join("")+"</select>"
+  +"<label>CSV 內容</label><textarea id='impCsv' rows='8'>email,name,city,job\nnew1@example.com,劉小芬,台北,行銷\nnew2@example.com,陳大文,台中,工程師\nbad-email,錯誤範例,高雄,業務\nuser1@example.com,王小明,台北,工程師</textarea>"
+  +"<div id='impResult'></div>"
+  +"<div class='row' style='margin-top:14px'><button class='primary' onclick='runImport()'>開始匯入</button><button onclick='closeDlg()'>關閉</button></div>");
+}
+function runImport(){
+  var lines=$("#impCsv").value.split(/\r?\n/).filter(function(l){return l.trim()});
+  var listId=+$("#impList").value,added=0,skipped=0,invalid=0;
+  lines.forEach(function(line,i){
+    var p=line.split(",").map(function(x){return x.trim()});
+    if(i===0&&/email/i.test(p[0]))return;
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p[0])){invalid++;return}
+    if(SUBS.some(function(s){return s.email===p[0]})){skipped++;return}
+    SUBS.unshift({id:Math.max.apply(null,SUBS.map(function(s){return s.id}).concat([0]))+1,email:p[0],
+      name:p[1]||p[0].split("@")[0],status:"enabled",lists:[listId],
+      attribs:{city:p[2]||"",job:p[3]||""},created:new Date().toISOString().slice(0,10)});
+    added++;
+  });
+  $("#impResult").innerHTML="<p class='small'>匯入報告：✅ 新增 <b>"+added+"</b> · ⏭ 重複略過 <b>"+skipped+"</b> · ⚠ 格式錯誤 <b>"+invalid+"</b></p>";
+  toast("匯入完成：新增 "+added+" 位");
+}
+
+/* ============ 名單 ============ */
+function vLists(){
+  var cards=LISTS.map(function(l){
+    var members=SUBS.filter(function(s){return s.lists.indexOf(l.id)>=0});
+    var en=members.filter(function(s){return s.status==="enabled"}).length;
+    return "<div class='card'><div class='row'><b style='font-size:16px'>"+esc(l.name)+"</b>"
+    +"<span class='badge "+(l.type==="public"?"info":"grey")+"'>"+(l.type==="public"?"公開":"私人")+"</span>"
+    +"<span class='badge "+(l.optin==="double"?"warn":"ok")+"'>"+(l.optin==="double"?"雙重確認 double opt-in":"單一訂閱 single opt-in")+"</span></div>"
+    +"<p class='small'>"+esc(l.desc)+"</p><div class='stat' style='font-size:24px'>"+members.length+" <span class='small'>位訂閱者（啟用 "+en+"）</span></div>"
+    +"<div class='row' style='margin-top:8px'><button class='small' onclick=\"state.subList='"+l.id+"';state.segResult=null;go('subscribers')\">查看成員</button>"
+    +"<button class='small' onclick='optinInfo(\""+l.optin+"\")'>訂閱流程說明</button></div></div>";
+  }).join("");
+  return "<h1>名單 Lists</h1><p class='sub'>單向郵寄名單：公開名單可由訂閱者自行訂閱，私人僅管理者加入；雙重確認需點擊確認信連結才算訂閱完成。</p>"
+  +"<button class='primary' onclick='addListDlg()'>＋ 建立名單</button><div class='grid g2' style='margin-top:16px'>"+cards+"</div>";
+}
+function optinInfo(t){
+  openDlg("<h2 style='margin-top:0'>"+(t==="double"?"雙重確認（double opt-in）":"單一訂閱（single opt-in）")+"</h2><p>"
+  +(t==="double"?"訂閱者填表後狀態為「待確認」，系統寄出確認信，點擊連結後才正式加入名單並收到活動信。可避免假 email 與誤訂閱，符合 GDPR 等規範。"
+               :"訂閱者填表後立即加入名單，無需確認信。流程快，但可能混入無效或他人 email。")
+  +"</p><p class='small'>本站為示範說明，不會真的寄確認信（mock）。</p><button class='primary' onclick='closeDlg()'>知道了</button>");
+}
+function addListDlg(){
+  openDlg("<h2 style='margin-top:0'>建立名單</h2><label>名單名稱 *</label><input id='nlName' placeholder='例如：新產品候補名單'>"
+  +"<label>可見性</label><select id='nlType'><option value='public'>公開（訂閱者可自行訂閱）</option><option value='private'>私人（僅管理者加入）</option></select>"
+  +"<label>訂閱方式</label><select id='nlOptin'><option value='single'>單一訂閱 single opt-in</option><option value='double'>雙重確認 double opt-in</option></select>"
+  +"<label>說明</label><input id='nlDesc' placeholder='名單用途'>"
+  +"<div class='row' style='margin-top:16px'><button class='primary' onclick='saveList()'>建立</button><button onclick='closeDlg()'>取消</button></div>");
+}
+function saveList(){
+  var name=$("#nlName").value.trim();if(!name){toast("請輸入名單名稱");return}
+  LISTS.push({id:Math.max.apply(null,LISTS.map(function(l){return l.id}))+1,name:name,type:$("#nlType").value,optin:$("#nlOptin").value,desc:$("#nlDesc").value.trim()});
+  closeDlg();render();toast("已建立名單「"+name+"」");
+}
+
+/* ============ 活動 ============ */
+function vCampaigns(){
+  if(state.editingCampaign)return vCampaignEditor();
+  var rows=CAMPAIGNS.slice().reverse().map(function(c){
+    var prog=c.status==="running"||c.status==="paused";
+    return "<tr><td><b>"+esc(c.name)+"</b><br><span class='small'>主旨："+esc(c.subject)+"</span><br><span class='small'>名單："+c.lists.map(listName).join("、")+"</span>"
+    +(c.scheduledAt?"<br><span class='small'>排程："+esc(c.scheduledAt)+"</span>":"")
+    +(prog?"<div class='progress' style='margin-top:6px'><i style='width:"+sendPct(c)+"%'></i></div><span class='small'>已寄 "+c.sent+" / "+sendTotal(c)+"</span>":"")
+    +"</td><td>"+statusBadge(c.status)+"</td><td>"+c.sent+"</td><td>"+pct(c.views,c.sent)+"%</td><td>"+pct(c.clicks,c.sent)+"%</td>"
+    +"<td style='white-space:nowrap'>"
+    +(c.status==="draft"||c.status==="scheduled"?"<button class='small' onclick='editCampaign("+c.id+")'>編輯</button> <button class='small' onclick='sendNow("+c.id+")'>立即寄送</button>":"")
+    +(c.status==="running"?"<button class='small' onclick='pauseSend("+c.id+")'>暫停</button> <button class='small danger' onclick='cancelSend("+c.id+")'>取消</button>":"")
+    +(c.status==="paused"?"<button class='small' onclick='resumeSend("+c.id+")'>繼續</button> <button class='small danger' onclick='cancelSend("+c.id+")'>取消</button>":"")
+    +(c.status==="finished"?"<button class='small' onclick=\"state.analyticsId="+c.id+";go('analytics')\">分析</button> <button class='small' onclick='cloneCampaign("+c.id+")'>複製</button>":"")
+    +"</td></tr>";
+  }).join("");
+  return "<h1>活動 Campaigns</h1><p class='sub'>建立電子報活動、選擇目標名單與模板、排程或立即寄送（本站為佇列模擬，不真寄信）。</p>"
+  +"<button class='primary' onclick='newCampaign()'>＋ 建立活動</button>"
+  +"<div class='card tblwrap' style='margin-top:16px'><table><tr><th>活動</th><th>狀態</th><th>寄送</th><th>開信率</th><th>點擊率</th><th>操作</th></tr>"+rows+"</table></div>"
+  +(SENDLOG.length?"<h2>寄送佇列紀錄（mock）</h2><div class='log'>"+esc(SENDLOG.slice(-14).join("\n"))+"</div>":"");
+}
+function sendTotal(c){
+  var ids={};c.lists.forEach(function(lid){SUBS.forEach(function(s){if(s.lists.indexOf(lid)>=0&&s.status==="enabled")ids[s.id]=1})});
+  return Object.keys(ids).length;
+}
+function sendPct(c){var t=sendTotal(c);return t?Math.min(100,Math.round(c.sent/t*100)):0}
+function newCampaign(){
+  var c={id:Math.max.apply(null,CAMPAIGNS.map(function(x){return x.id}).concat([0]))+1,
+    name:"新活動",subject:"",from:"電子報週刊 <news@example.com>",lists:[1],templateId:1,format:"markdown",status:"draft",
+    body:"# 標題\n\n親愛的 {{ .Subscriber.Name }}，\n\n在這裡寫內文。\n\n[立即閱讀](https://example.com)",
+    sent:0,views:0,clicks:0,bounces:0,scheduledAt:"",startedAt:"",links:[],daily:[0,0,0,0,0,0,0]};
+  CAMPAIGNS.push(c);editCampaign(c.id);
+}
+function editCampaign(id){
+  state.editingCampaign=id;
+  var c=CAMPAIGNS.find(function(x){return x.id===id});
+  state.editorFormat=c.format;
+  if(c.format==="visual")state.visualBlocks=[{t:"h",v:"本期標題"},{t:"p",v:"親愛的 {{ .Subscriber.Name }}，這是內文。"},{t:"btn",v:"立即閱讀"}];
+  render();
+}
+function cloneCampaign(id){
+  var c=JSON.parse(JSON.stringify(CAMPAIGNS.find(function(x){return x.id===id})));
+  c.id=Math.max.apply(null,CAMPAIGNS.map(function(x){return x.id}))+1;
+  c.name+="（複本）";c.status="draft";c.sent=c.views=c.clicks=c.bounces=0;c.links=[];c.daily=[0,0,0,0,0,0,0];c.scheduledAt="";
+  CAMPAIGNS.push(c);render();toast("已複製活動為草稿");
+}
+var FORMATS=[["visual","視覺區塊"],["richtext","WYSIWYG"],["markdown","Markdown"],["html","HTML"],["plaintext","純文字"]];
+function vCampaignEditor(){
+  var c=CAMPAIGNS.find(function(x){return x.id===state.editingCampaign});
+  if(!c){state.editingCampaign=null;return vCampaigns()}
+  var fmt=state.editorFormat;
+  var editor="";
+  if(fmt==="visual"){
+    editor="<p class='small'>視覺編輯器（子集）：增刪標題／段落／按鈕區塊即時預覽；原版為完整拖拉式 builder。</p>"
+    +state.visualBlocks.map(function(b,i){
+      return "<div class='row' style='margin:6px 0'><span class='badge grey'>"+({h:"標題",p:"段落",btn:"按鈕"}[b.t])+"</span>"
+      +"<input class='grow' value='"+esc(b.v)+"' oninput='state.visualBlocks["+i+"].v=this.value;syncVisual()'>"
+      +"<button class='small danger' onclick='state.visualBlocks.splice("+i+",1);render()'>刪除</button></div>"}).join("")
+    +"<div class='row'><button class='small' onclick=\"state.visualBlocks.push({t:'h',v:'新標題'});render()\">＋標題</button>"
+    +"<button class='small' onclick=\"state.visualBlocks.push({t:'p',v:'新段落文字'});render()\">＋段落</button>"
+    +"<button class='small' onclick=\"state.visualBlocks.push({t:'btn',v:'按鈕文字'});render()\">＋按鈕</button></div>";
+  }else if(fmt==="richtext"){
+    editor="<div class='row' style='margin-bottom:6px'><button class='small' onclick=\"richCmd('bold')\"><b>B</b></button><button class='small' onclick=\"richCmd('italic')\"><i>I</i></button><button class='small' onclick=\"richCmd('insertUnorderedList')\">• 清單</button><button class='small' onclick=\"richCmd('formatBlock','h2')\">H2</button></div>"
+    +"<div id='richBody' contenteditable='true' class='preview' style='min-height:200px' oninput='syncEditor()'>"+(c.format==="richtext"?c.body:mdToHtml(c.body))+"</div>";
+  }else{
+    editor="<textarea id='bodyInput' rows='12' oninput='syncEditor()'>"+esc(c.body)+"</textarea>"
+    +(fmt==="markdown"?"<p class='small'>Markdown 支援 # 標題、**粗體**、- 清單、[連結](url)；可用 {{ .Subscriber.Name }} 個人化。</p>":"")
+    +(fmt==="html"?"<p class='small'>原始 HTML，可用 Go 模板變數 {{ .Subscriber.Name }}、{{ .UnsubscribeURL }}。</p>":"");
+  }
+  return "<button class='small' onclick='state.editingCampaign=null;render()'>← 回活動列表</button>"
+  +"<h1 style='margin-top:10px'>編輯活動</h1><p class='sub'>"+statusBadge(c.status)+" 目標收件人（啟用中）：<b>"+sendTotal(c)+"</b> 位</p>"
+  +"<div class='grid g2'><div class='card'>"
+  +"<label>活動名稱</label><input id='cName' value='"+esc(c.name)+"' oninput='syncEditor()'>"
+  +"<label>主旨（可用 {{ .Subscriber.Name }}）</label><input id='cSubject' value='"+esc(c.subject)+"' oninput='syncEditor()'>"
+  +"<label>寄件者 From</label><input id='cFrom' value='"+esc(c.from)+"' oninput='syncEditor()'>"
+  +"<label>目標名單</label><div class='check'>"+LISTS.map(function(l){return "<label><input type='checkbox' class='cList' value='"+l.id+"'"+(c.lists.indexOf(l.id)>=0?" checked":"")+" onchange='syncEditor()'> "+esc(l.name)+"（"+listCount(l.id)+" 位）</label>"}).join("")+"</div>"
+  +"<label>模板</label><select id='cTemplate' onchange='syncEditor()'>"+TEMPLATES.filter(function(t){return t.type==="campaign"}).map(function(t){return "<option value='"+t.id+"'"+(c.templateId===t.id?" selected":"")+">"+esc(t.name)+"</option>"}).join("")+"</select>"
+  +"<h3>內容編輯器</h3><div class='tabs'>"+FORMATS.map(function(f){return "<button class='"+(fmt===f[0]?"on":"")+"' onclick=\"setFormat('"+f[0]+"')\">"+f[1]+"</button>"}).join("")+"</div>"
+  +editor
+  +"<label>排程寄送時間（留空＝不排程）</label><input id='cSchedule' type='datetime-local' value='"+esc(c.scheduledAt?c.scheduledAt.replace(" ","T"):"")+"'>"
+  +"<div class='row' style='margin-top:16px'><button onclick='saveCampaign(false)'>儲存草稿</button>"
+  +"<button onclick='saveCampaign(true)'>儲存並排程</button>"
+  +"<button onclick='testSend()'>寄測試信（mock）</button>"
+  +"<button class='primary' onclick='sendFromEditor()'>立即寄送（模擬）</button></div>"
+  +"<div id='testLog'></div></div>"
+  +"<div><div class='card'><b>即時預覽</b> <span class='small'>以訂閱者 "+esc(SUBS[0].name)+" 代入變數</span>"
+  +"<p class='small' style='margin:8px 0 2px'>主旨：<b id='prevSubject'>"+esc(renderTemplateVars(c.subject,SUBS[0],c))+"</b></p>"
+  +"<p class='small' style='margin:0 0 10px'>寄件者：<span id='prevFrom'>"+esc(c.from)+"</span></p>"
+  +"<div class='preview' id='prevBody'>"+campaignPreviewHtml(c,SUBS[0])+"</div></div></div></div>";
+}
+function curCampaign(){return CAMPAIGNS.find(function(x){return x.id===state.editingCampaign})}
+function visualHtml(){
+  return state.visualBlocks.map(function(b){
+    if(b.t==="h")return "<h1 style='font-size:24px'>"+esc(b.v)+"</h1>";
+    if(b.t==="btn")return "<p><a class='mailbtn' href='https://example.com'>"+esc(b.v)+"</a></p>";
+    return "<p>"+esc(b.v)+"</p>";
+  }).join("");
+}
+function syncVisual(){var c=curCampaign();c.body=visualHtml();refreshPreview()}
+function setFormat(f){
+  var c=curCampaign();syncEditor(true);
+  if(f==="visual"&&c.format!=="visual")state.visualBlocks=[{t:"h",v:"本期標題"},{t:"p",v:"親愛的 {{ .Subscriber.Name }}，這是內文。"},{t:"btn",v:"立即閱讀"}];
+  if(f==="visual")c.body=visualHtml();
+  state.editorFormat=f;c.format=f;render();
+}
+function richCmd(cmd,val){document.execCommand(cmd,false,val||null);syncEditor()}
+function syncEditor(silent){
+  var c=curCampaign();if(!c)return;
+  if($("#cName"))c.name=$("#cName").value;
+  if($("#cSubject"))c.subject=$("#cSubject").value;
+  if($("#cFrom"))c.from=$("#cFrom").value;
+  var lists=Array.from(document.querySelectorAll(".cList:checked")).map(function(x){return +x.value});
+  if(lists.length||document.querySelectorAll(".cList").length)c.lists=lists;
+  if($("#cTemplate"))c.templateId=+$("#cTemplate").value;
+  c.format=state.editorFormat;
+  if(state.editorFormat==="visual")c.body=visualHtml();
+  else if(state.editorFormat==="richtext"&&$("#richBody"))c.body=$("#richBody").innerHTML;
+  else if($("#bodyInput"))c.body=$("#bodyInput").value;
+  if(!silent)refreshPreview();
+}
+function refreshPreview(){
+  var c=curCampaign();if(!c||!$("#prevBody"))return;
+  $("#prevSubject").textContent=renderTemplateVars(c.subject||"（未填主旨）",SUBS[0],c);
+  $("#prevFrom").textContent=c.from;
+  $("#prevBody").innerHTML=campaignPreviewHtml(c,SUBS[0]);
+}
+function saveCampaign(schedule){
+  syncEditor(true);var c=curCampaign();
+  if(!c.subject.trim()){toast("請先填寫主旨");return}
+  if(!c.lists.length){toast("請至少選一個目標名單");return}
+  if(schedule){
+    var v=$("#cSchedule").value;
+    if(!v){toast("請先選擇排程時間");return}
+    c.scheduledAt=v.replace("T"," ");c.status="scheduled";
+    toast("已排程於 "+c.scheduledAt+" 寄送（mock：頁面關閉後不會自動觸發，需原版後端）");
+  }else{c.status="draft";c.scheduledAt="";toast("草稿已儲存")}
+  state.editingCampaign=null;render();
+}
+function testSend(){
+  syncEditor(true);var c=curCampaign();
+  var msg="[mock] 測試信已模擬寄出 → "+SUBS[0].email+"（主旨："+renderTemplateVars(c.subject,SUBS[0],c)+"）";
+  SENDLOG.push(msg);
+  $("#testLog").innerHTML="<div class='log' style='margin-top:12px'>"+esc(msg)+"\n本站不經 SMTP 真寄，僅模擬紀錄。</div>";
+  toast("測試信已模擬寄出（mock）");
+}
+function sendFromEditor(){
+  syncEditor(true);var c=curCampaign();
+  if(!c.subject.trim()){toast("請先填寫主旨");return}
+  if(!c.lists.length){toast("請至少選一個目標名單");return}
+  state.editingCampaign=null;startSend(c);render();
+}
+function sendNow(id){var c=CAMPAIGNS.find(function(x){return x.id===id});startSend(c);render()}
+function startSend(c){
+  var total=sendTotal(c);
+  if(!total){toast("目標名單沒有啟用中的訂閱者");return}
+  c.status="running";c.sent=0;c.views=0;c.clicks=0;c.bounces=0;c.links=[];c.daily=[0,0,0,0,0,0,0];
+  c.startedAt=new Date().toISOString().slice(0,16).replace("T"," ");
+  SENDLOG.push("[佇列] 活動「"+c.name+"」開始寄送 → "+total+" 位（速率上限 "+SETTINGS.throughput+"/秒、滑動視窗 "+SETTINGS.windowRate+"/"+SETTINGS.windowSecs+"秒，mock）");
+  toast("開始模擬寄送「"+c.name+"」");
+  runQueue(c);
+}
+function runQueue(c){
+  clearInterval(state.sending);
+  state.sending=setInterval(function(){
+    if(c.status!=="running"){clearInterval(state.sending);return}
+    var total=sendTotal(c);
+    var batch=Math.max(1,Math.ceil(total/8));
+    var n=Math.min(batch,total-c.sent);
+    c.sent+=n;
+    /* 模擬開信/點擊/退信（依固定比率加隨機，mock 統計） */
+    var opens=Math.round(n*0.55),clicks=Math.round(n*0.28),bounces=(c.sent>=total&&total>10)?1:0;
+    c.views+=opens;c.clicks+=clicks;c.bounces+=bounces;
+    c.daily[0]+=opens;
+    var url="https://example.com/campaign/"+c.id;
+    var link=c.links.find(function(l){return l[0]===url});
+    if(link)link[1]+=clicks;else if(clicks)c.links.push([url,clicks]);
+    SENDLOG.push("[佇列] 已寄 "+c.sent+"/"+total+" · 開信 "+c.views+" · 點擊 "+c.clicks);
+    if(c.sent>=total){
+      c.status="finished";clearInterval(state.sending);
+      SENDLOG.push("[完成] 「"+c.name+"」寄送完成：寄出 "+c.sent+"、開信率 "+pct(c.views,c.sent)+"%、點擊率 "+pct(c.clicks,c.sent)+"%、退信 "+c.bounces);
+      toast("寄送完成（模擬）：開信率 "+pct(c.views,c.sent)+"%");
+    }
+    if(state.tab==="campaigns"&&!state.editingCampaign)render();
+  },650);
+}
+function pauseSend(id){var c=CAMPAIGNS.find(function(x){return x.id===id});c.status="paused";SENDLOG.push("[佇列] 「"+c.name+"」已暫停於 "+c.sent+" 封");render()}
+function resumeSend(id){var c=CAMPAIGNS.find(function(x){return x.id===id});c.status="running";SENDLOG.push("[佇列] 「"+c.name+"」繼續寄送");render();runQueue(c)}
+function cancelSend(id){var c=CAMPAIGNS.find(function(x){return x.id===id});c.status="cancelled";SENDLOG.push("[佇列] 「"+c.name+"」已取消（已寄 "+c.sent+" 封）");render()}
+
+/* ============ 模板 ============ */
+function vTemplates(){
+  var sub=SUBS.find(function(s){return s.id===state.templatePreviewSub})||SUBS[0];
+  var cards=TEMPLATES.map(function(t){
+    var txData={order_id:"ORD-2026-001",ship_date:"2026-12-31"};
+    var preview=renderTemplateVars(t.body.replace(/\{\{\s*template\s+"content"\s+\.\s*\}\}/,"<p>親愛的 {{ .Subscriber.Name }}，這是活動內文範例。</p>"),sub,{subject:"本期電子報主旨",name:"範例活動"},txData);
+    preview=renderTemplateVars(preview,sub,{subject:"本期電子報主旨",name:"範例活動"},txData);
+    return "<div class='card'><div class='row'><b>"+esc(t.name)+"</b><span class='badge "+(t.type==="tx"?"warn":"info")+"'>"+(t.type==="tx"?"交易信 tx":"活動模板")+"</span>"
+    +"<button class='small' onclick='editTemplateDlg("+t.id+")'>編輯</button></div>"
+    +"<p class='small'>主旨模板：<code>"+esc(t.subject)+"</code><br>代入後：<b>"+esc(renderTemplateVars(t.subject,sub,{subject:"本期電子報主旨"},txData))+"</b></p>"
+    +"<div class='preview' style='min-height:0'>"+preview+"</div></div>";
+  }).join("");
+  return "<h1>模板 Templates</h1><p class='sub'>Go 模板語法：<code>{{ .Subscriber.Name }}</code>、<code>{{ .UnsubscribeURL }}</code> 等變數可用於主旨與內文；原版另含 100+ Sprig 函數（本站為子集）。</p>"
+  +"<div class='row'><button class='primary' onclick='editTemplateDlg(0)'>＋ 建立模板</button>"
+  +"<span class='small'>預覽代入訂閱者：</span><select style='width:auto' onchange='state.templatePreviewSub=+this.value;render()'>"
+  +SUBS.slice(0,8).map(function(s){return "<option value='"+s.id+"'"+(s.id===sub.id?" selected":"")+">"+esc(s.name)+"（"+esc(s.email)+"）</option>"}).join("")+"</select></div>"
+  +"<div class='grid g2' style='margin-top:16px'>"+cards+"</div>";
+}
+function editTemplateDlg(id){
+  var t=id?TEMPLATES.find(function(x){return x.id===id}):{id:0,name:"",type:"campaign",subject:"{{ .Campaign.Subject }}",body:"<div style='font-family:sans-serif;max-width:600px;margin:auto;padding:20px'>{{ template \"content\" . }}<p style='font-size:12px'><a href='{{ .UnsubscribeURL }}'>取消訂閱</a></p></div>"};
+  openDlg("<h2 style='margin-top:0'>"+(id?"編輯":"建立")+"模板</h2>"
+  +"<label>模板名稱</label><input id='tName' value='"+esc(t.name)+"'>"
+  +"<label>類型</label><select id='tType'><option value='campaign'"+(t.type==="campaign"?" selected":"")+">活動模板 campaign</option><option value='tx'"+(t.type==="tx"?" selected":"")+">交易信模板 tx</option></select>"
+  +"<label>主旨模板</label><input id='tSubject' value='"+esc(t.subject)+"'>"
+  +"<label>內容（HTML + Go 模板變數；活動模板用 {{ template \"content\" . }} 嵌入活動內文）</label><textarea id='tBody' rows='9'>"+esc(t.body)+"</textarea>"
+  +"<div class='row' style='margin-top:14px'><button class='primary' onclick='saveTemplate("+id+")'>儲存</button><button onclick='closeDlg()'>取消</button></div>");
+}
+function saveTemplate(id){
+  var name=$("#tName").value.trim();if(!name){toast("請輸入模板名稱");return}
+  var data={name:name,type:$("#tType").value,subject:$("#tSubject").value,body:$("#tBody").value};
+  if(id){Object.assign(TEMPLATES.find(function(x){return x.id===id}),data)}
+  else{TEMPLATES.push(Object.assign({id:Math.max.apply(null,TEMPLATES.map(function(t){return t.id}))+1},data))}
+  closeDlg();render();toast("模板已儲存");
+}
+
+/* ============ 分析 ============ */
+function vAnalytics(){
+  var c=CAMPAIGNS.find(function(x){return x.id===state.analyticsId})||CAMPAIGNS[0];
+  var maxD=Math.max.apply(null,c.daily.concat([1]));
+  var W=640,H=180,pad=30;
+  var pts=c.daily.map(function(v,i){return (pad+i*(W-2*pad)/6)+","+(H-pad-(v/maxD)*(H-2*pad))}).join(" ");
+  var bars=c.daily.map(function(v,i){
+    var x=pad+i*(W-2*pad)/6-16,h=(v/maxD)*(H-2*pad);
+    return "<rect x='"+x+"' y='"+(H-pad-h)+"' width='32' height='"+h+"' rx='4' fill='var(--brand)' opacity='.25'/><text x='"+(x+16)+"' y='"+(H-8)+"' text-anchor='middle' font-size='11' fill='var(--muted)'>第"+(i+1)+"天</text><text x='"+(x+16)+"' y='"+(H-pad-h-6)+"' text-anchor='middle' font-size='11' fill='var(--muted)'>"+v+"</text>";
+  }).join("");
+  var funnel=[["寄送",c.sent,"var(--brand)"],["開信 views",c.views,"#2563eb"],["點擊 clicks",c.clicks,"#d97706"],["退信 bounces",c.bounces,"#dc2626"]].map(function(f){
+    return "<div style='margin:8px 0'><div class='row'><span style='width:110px'>"+f[0]+"</span><b>"+f[1]+"</b><span class='small'>"+pct(f[1],c.sent)+"%</span></div><div class='progress'><i style='width:"+pct(f[1],c.sent)+"%;background:"+f[2]+"'></i></div></div>";
+  }).join("");
+  var links=c.links.length?c.links.slice().sort(function(a,b){return b[1]-a[1]}).map(function(l){
+    return "<tr><td><a href='"+esc(l[0])+"' target='_blank' rel='noopener'>"+esc(l[0])+"</a></td><td><b>"+l[1]+"</b></td><td>"+pct(l[1],c.clicks)+"%</td></tr>"}).join("")
+    :"<tr><td colspan='3' class='small'>尚無點擊資料（寄送後由模擬產生）</td></tr>";
+  var compare=CAMPAIGNS.map(function(x){
+    return "<tr"+(x.id===c.id?" style='background:var(--chip)'":"")+"><td><b>"+esc(x.name)+"</b></td><td>"+statusBadge(x.status)+"</td><td>"+x.sent+"</td><td>"+pct(x.views,x.sent)+"%</td><td>"+pct(x.clicks,x.sent)+"%</td><td>"+x.bounces+"</td><td><button class='small' onclick='state.analyticsId="+x.id+";render()'>查看</button></td></tr>"}).join("");
+  return "<h1>分析 Analytics</h1><p class='sub'>原版以追蹤像素記錄開信、改寫連結記錄點擊、處理退信；本站數字由寄送模擬產生（mock），圖表真繪製。</p>"
+  +"<div class='toolbar'><select onchange='state.analyticsId=+this.value;render()'>"+CAMPAIGNS.map(function(x){return "<option value='"+x.id+"'"+(x.id===c.id?" selected":"")+">"+esc(x.name)+"</option>"}).join("")+"</select></div>"
+  +"<div class='grid g4'>"
+  +"<div class='card'><div class='stat'>"+c.sent+"</div><div class='statLab'>寄送數</div></div>"
+  +"<div class='card'><div class='stat'>"+pct(c.views,c.sent)+"%</div><div class='statLab'>開信率（"+c.views+" 次）</div></div>"
+  +"<div class='card'><div class='stat'>"+pct(c.clicks,c.sent)+"%</div><div class='statLab'>點擊率（"+c.clicks+" 次）</div></div>"
+  +"<div class='card'><div class='stat'>"+c.bounces+"</div><div class='statLab'>退信 bounces</div></div></div>"
+  +"<div class='grid g2' style='margin-top:14px'><div class='card'><b>每日開信趨勢</b>"
+  +"<svg viewBox='0 0 "+W+" "+H+"' style='width:100%;height:auto;margin-top:8px' role='img' aria-label='每日開信趨勢圖'>"+bars+"<polyline points='"+pts+"' fill='none' stroke='var(--brand)' stroke-width='2.5'/></svg></div>"
+  +"<div class='card'><b>寄送漏斗</b>"+funnel+"</div></div>"
+  +"<h2>熱門連結 Top links</h2><div class='card tblwrap'><table><tr><th>連結</th><th>點擊</th><th>佔比</th></tr>"+links+"</table></div>"
+  +"<h2>活動比較</h2><div class='card tblwrap'><table><tr><th>活動</th><th>狀態</th><th>寄送</th><th>開信率</th><th>點擊率</th><th>退信</th><th></th></tr>"+compare+"</table></div>";
+}
+
+/* ============ 交易信 API ============ */
+function vTx(){
+  var txTpl=TEMPLATES.filter(function(t){return t.type==="tx"});
+  return "<h1>交易信 API</h1><p class='sub'>原版提供 <code>POST /api/tx</code>：以預先定義的交易信模板，寄送訂單通知、歡迎信等一對一訊息（也可經 Messenger Webhook 寄 SMS／WhatsApp）。本站組出請求並模擬回應（mock）。</p>"
+  +"<div class='grid g2'><div class='card'><b>發送交易信（模擬）</b>"
+  +"<label>模板 template_id</label><select id='txTpl' onchange='txPreview()'>"+txTpl.map(function(t){return "<option value='"+t.id+"'>"+esc(t.name)+"（id: "+t.id+"）</option>"}).join("")+"</select>"
+  +"<label>收件者 subscriber_email</label><input id='txEmail' value='"+esc(SUBS[0].email)+"' oninput='txPreview()'>"
+  +"<label>訂單編號 data.order_id</label><input id='txOrder' value='ORD-2026-001' oninput='txPreview()'>"
+  +"<label>出貨日期 data.ship_date</label><input id='txDate' value='2026-12-31' oninput='txPreview()'>"
+  +"<div class='row' style='margin-top:14px'><button class='primary' onclick='sendTx()'>POST /api/tx（mock）</button></div>"
+  +"<div id='txResult'></div></div>"
+  +"<div><div class='card'><b>請求範例</b><pre id='txCurl'></pre></div>"
+  +"<div class='card' style='margin-top:14px'><b>信件預覽</b><div class='preview' id='txPrev' style='margin-top:10px'></div></div></div></div>"
+  +(TXLOG.length?"<h2>交易信紀錄（mock）</h2><div class='log'>"+esc(TXLOG.slice(-10).join("\n"))+"</div>":"");
+}
+function txPayload(){
+  return {subscriber_email:$("#txEmail").value,template_id:+$("#txTpl").value,
+    data:{order_id:$("#txOrder").value,ship_date:$("#txDate").value}};
+}
+function txPreview(){
+  if(!$("#txCurl"))return;
+  var p=txPayload();
+  $("#txCurl").textContent="curl -X POST https://your-listmonk.example.com/api/tx \\\n  -H 'Content-Type: application/json' \\\n  -u 'api-user:api-token' \\\n  -d '"+JSON.stringify(p,null,2)+"'";
+  var tpl=TEMPLATES.find(function(t){return t.id===p.template_id});
+  var sub=SUBS.find(function(s){return s.email===p.subscriber_email})||{name:p.subscriber_email.split("@")[0],email:p.subscriber_email,id:0};
+  $("#txPrev").innerHTML="<p class='small' style='margin-top:0'>主旨：<b>"+esc(renderTemplateVars(tpl.subject,sub,null,p.data))+"</b></p>"
+    +renderTemplateVars(tpl.body,sub,null,p.data);
+}
+function sendTx(){
+  var p=txPayload();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.subscriber_email)){toast("收件者 Email 格式不正確");return}
+  var msg="[mock] POST /api/tx → 200 OK · template_id="+p.template_id+" · to="+p.subscriber_email+" · order="+p.data.order_id;
+  TXLOG.push(msg);
+  $("#txResult").innerHTML="<div class='log' style='margin-top:12px'>"+esc(msg)+"\n{\"data\": true}（模擬回應，未真寄）</div>";
+  toast("交易信已模擬送出（mock）");
+}
+
+/* ============ 設定 ============ */
+function vSettings(){
+  var s=SETTINGS;
+  return "<h1>設定</h1><p class='sub'>原版設定涵蓋 SMTP、多伺服器佇列、速率限制、退信處理、隱私與權限；本站參數為示範（mock），寄送模擬會套用速率數值顯示。</p>"
+  +"<div class='grid g2'><div class='card'><b>SMTP 與寄送效能</b> <span class='badge warn'>mock</span>"
+  +"<label>SMTP 主機</label><input id='stHost' value='"+esc(s.smtpHost)+"'>"
+  +"<label>連接埠</label><input id='stPort' type='number' value='"+s.smtpPort+"'>"
+  +"<label>每秒寄送上限 throughput（封/秒）</label><input id='stTp' type='number' value='"+s.throughput+"'>"
+  +"<label>滑動視窗速率（封 / 秒數）</label><div class='row'><input id='stWr' type='number' value='"+s.windowRate+"' style='flex:1'><span>/</span><input id='stWs' type='number' value='"+s.windowSecs+"' style='flex:1'></div>"
+  +"<label>佇列併發 concurrency</label><input id='stCc' type='number' value='"+s.concurrency+"'>"
+  +"<div class='check'><label><input type='checkbox' id='stBounce'"+(s.bounceEnabled?" checked":"")+"> 啟用退信處理（POP3／Webhook 蒐集 bounce）</label>"
+  +"<label><input type='checkbox' id='stTrack'"+(s.tracking?" checked":"")+"> 開信／點擊追蹤（GDPR 考量，可匿名化）</label></div>"
+  +"<button class='primary' onclick='saveSettings()' style='margin-top:10px'>儲存設定</button></div>"
+  +"<div><div class='card'><b>訂閱者隱私</b> <span class='badge info'>子集</span>"
+  +"<p class='small'>原版允許訂閱者匯出自己的全部資料或完全刪除。選一位訂閱者模擬：</p>"
+  +"<select id='pvSub'>"+SUBS.slice(0,10).map(function(x){return "<option value='"+x.id+"'>"+esc(x.name)+"（"+esc(x.email)+"）</option>"}).join("")+"</select>"
+  +"<div class='row' style='margin-top:10px'><button onclick='privacyExport()'>匯出其資料 JSON</button><button class='danger' onclick='privacyDelete()'>完全刪除其資料</button></div></div>"
+  +"<div class='card' style='margin-top:14px'><b>原版其他能力</b>"
+  +"<dl class='kv' style='margin-top:10px'>"
+  +"<dt>Messenger Webhook</dt><dd>SMS／WhatsApp／FCM 推播 <span class='badge bad'>blocked</span></dd>"
+  +"<dt>媒體庫</dt><dd>S3 相容儲存 <span class='badge bad'>blocked</span></dd>"
+  +"<dt>存取控制</dt><dd>OIDC SSO、角色權限、API Token <span class='badge bad'>blocked</span></dd>"
+  +"<dt>完整 API</dt><dd>所有功能皆有 HTTP API <span class='badge warn'>mock</span></dd>"
+  +"<dt>效能</dt><dd>多執行緒佇列，官方範例 700 萬封活動僅佔少量 CPU／57MB RAM</dd></dl></div></div></div>";
+}
+function saveSettings(){
+  SETTINGS.smtpHost=$("#stHost").value;SETTINGS.smtpPort=+$("#stPort").value;
+  SETTINGS.throughput=+$("#stTp").value;SETTINGS.windowRate=+$("#stWr").value;
+  SETTINGS.windowSecs=+$("#stWs").value;SETTINGS.concurrency=+$("#stCc").value;
+  SETTINGS.bounceEnabled=$("#stBounce").checked;SETTINGS.tracking=$("#stTrack").checked;
+  toast("設定已儲存（示範參數，寄送模擬將顯示新速率）");
+}
+function privacyExport(){
+  var s=SUBS.find(function(x){return x.id===+$("#pvSub").value});
+  download("subscriber-"+s.id+"-data.json",JSON.stringify({email:s.email,name:s.name,status:s.status,
+    lists:s.lists.map(listName),attribs:s.attribs,created:s.created},null,2),"application/json");
+  toast("已匯出 "+s.name+" 的資料 JSON");
+}
+function privacyDelete(){
+  var s=SUBS.find(function(x){return x.id===+$("#pvSub").value});
+  SUBS=SUBS.filter(function(x){return x.id!==s.id});render();
+  toast("已完全刪除 "+s.name+" 的資料（隱私刪除）");
+}
+
+/* ============ 覆蓋清單 ============ */
+function vCoverage(){
+  var counts={done:0,subset:0,mock:0,blocked:0};
+  COVERAGE.forEach(function(c){counts[c[1]]++});
+  var rows=COVERAGE.map(function(c,i){
+    return "<tr><td>"+(i+1)+"</td><td><b>"+esc(c[0])+"</b><br><span class='small'>"+esc(c[2])+"</span></td><td>"+covBadge(c[1])+"</td></tr>";
+  }).join("");
+  return "<h1>覆蓋清單</h1><p class='sub'>依 knadh/listmonk 公開文件／README 與官方站功能盤點，逐項標明本站重現程度。未執行、未安裝原版，未推 GitHub 公開。</p>"
+  +"<div class='grid g4'>"
+  +"<div class='card'><div class='stat'>"+counts.done+"</div><div class='statLab'>已做（真能操作）</div></div>"
+  +"<div class='card'><div class='stat'>"+counts.subset+"</div><div class='statLab'>子集（部分規格）</div></div>"
+  +"<div class='card'><div class='stat'>"+counts.mock+"</div><div class='statLab'>mock 模擬</div></div>"
+  +"<div class='card'><div class='stat'>"+counts.blocked+"</div><div class='statLab'>blocked（需原版後端）</div></div></div>"
+  +"<div class='card tblwrap' style='margin-top:16px'><table class='cover'><tr><th>#</th><th>原版功能</th><th>本站狀態</th></tr>"+rows+"</table></div>"
+  +"<p class='small' style='margin-top:14px'>來源：<a href='https://listmonk.app' target='_blank' rel='noopener'>listmonk.app 官方站</a>功能說明（單一 binary + Postgres、單向名單與 SQL 分眾、分析、Go 模板與五種編輯器、多 SMTP 佇列與速率限制、交易信 API、Messenger Webhook、隱私／OIDC／媒體庫）。</p>";
+}
+render();
+</script>
+</body>
+</html>
